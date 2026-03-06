@@ -5,10 +5,10 @@ on:
   #  paths:
   #    - "charts/**"
   #    - "README.md"
-  push:
-    #branches:
-    #  - trench
-    workflow_dispatch:
+  #push:
+  #  branches:
+  #    - trench
+  workflow_dispatch:
 
 jobs:
   check-readme:
