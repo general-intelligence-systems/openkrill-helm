@@ -1,0 +1,284 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: heartbeats.cia.net
+spec:
+  group: cia.net
+  names:
+    kind: Heartbeat
+    plural: heartbeats
+    singular: heartbeat
+    shortNames:
+      - hb
+  scope: Namespaced
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Ready
+          type: boolean
+          jsonPath: .status.ready
+        - name: Schedule
+          type: string
+          jsonPath: .spec.schedule
+        - name: Cron
+          type: string
+          jsonPath: .status.cronExpression
+          priority: 1
+        - name: Image
+          type: string
+          jsonPath: .spec.image
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - image
+                - schedule
+              properties:
+                image:
+                  type: string
+                  description: Container image to run on each heartbeat
+                schedule:
+                  type: string
+                  description: >-
+                    Schedule expression parsed by fugit. Accepts standard cron
+                    ("*/5 * * * *"), macros ("@daily"), extensions ("0 5 * * mon#1"),
+                    natural language ("every day at 5pm", "every tuesday at noon"),
+                    and durations ("30m", "1h"). Timezones supported via suffix
+                    ("0 9 * * * America/New_York").
+                command:
+                  type: array
+                  items:
+                    type: string
+                  description: Container command override
+                args:
+                  type: array
+                  items:
+                    type: string
+                  description: Container args
+                env:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - name
+                      - value
+                    properties:
+                      name:
+                        type: string
+                      value:
+                        type: string
+                  description: Environment variables
+                secretData:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: Key-value pairs stored as a Secret and mounted as env
+                concurrencyPolicy:
+                  type: string
+                  enum:
+                    - Allow
+                    - Forbid
+                    - Replace
+                  default: Forbid
+                successfulJobsHistoryLimit:
+                  type: integer
+                  minimum: 0
+                  default: 3
+                failedJobsHistoryLimit:
+                  type: integer
+                  minimum: 0
+                  default: 1
+                backoffLimit:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                resources:
+                  type: object
+                  properties:
+                    requests:
+                      type: object
+                      properties:
+                        cpu:
+                          type: string
+                        memory:
+                          type: string
+                    limits:
+                      type: object
+                      properties:
+                        cpu:
+                          type: string
+                        memory:
+                          type: string
+            status:
+              type: object
+              properties:
+                ready:
+                  type: boolean
+                schedule:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: The normalized cron expression derived from the schedule
+                scheduleType:
+                  type: string
+                  description: How the schedule was interpreted (cron, nat, or duration)
+                image:
+                  type: string
+                error:
+                  type: string
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: skills.cia.net
+spec:
+  group: cia.net
+  names:
+    kind: Skill
+    plural: skills
+    singular: skill
+  scope: Namespaced
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Type
+          type: string
+          jsonPath: .spec.type
+        - name: Ready
+          type: boolean
+          jsonPath: .status.ready
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  description: The skill definition content (markdown)
+                type:
+                  type: string
+                  description: Skill type classification
+                  enum:
+                    - generic
+                    - opencode
+                    - claude
+                  default: generic
+                description:
+                  type: string
+                  description: Human-readable description of the skill
+            status:
+              type: object
+              properties:
+                type:
+                  type: string
+                ready:
+                  type: boolean
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: mcps.cia.net
+spec:
+  group: cia.net
+  names:
+    kind: MCP
+    plural: mcps
+    singular: mcp
+  scope: Namespaced
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Ready
+          type: boolean
+          jsonPath: .status.ready
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                config:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  description: MCP server configuration
+                description:
+                  type: string
+                  description: Human-readable description of the MCP server
+            status:
+              type: object
+              properties:
+                ready:
+                  type: boolean
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: tools.cia.net
+spec:
+  group: cia.net
+  names:
+    kind: Tool
+    plural: tools
+    singular: tool
+  scope: Namespaced
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Ready
+          type: boolean
+          jsonPath: .status.ready
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                config:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  description: Tool configuration
+                description:
+                  type: string
+                  description: Human-readable description of the tool
+            status:
+              type: object
+              properties:
+                ready:
+                  type: boolean

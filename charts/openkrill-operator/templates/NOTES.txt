@@ -1,0 +1,31 @@
+openkrill-operator has been installed.
+
+  Namespace:  {{ include "openkrill-operator.namespace" . }}
+  Service:    {{ include "openkrill-operator.fullname" . }}:{{ .Values.service.port }}
+
+The operator webhook server is now running. Metacontroller will route
+sync requests for Heartbeat, Skill, MCP, and Tool CRDs to this service.
+
+Prerequisites:
+  - Metacontroller must be installed in the cluster.
+    https://metacontroller.github.io/metacontroller/
+
+Verify the deployment:
+
+  kubectl get pods -n {{ include "openkrill-operator.namespace" . }} -l "app.kubernetes.io/name={{ include "openkrill-operator.name" . }}"
+
+Create a test resource:
+
+  cat <<EOF | kubectl apply -f -
+  apiVersion: cia.net/v1
+  kind: Skill
+  metadata:
+    name: hello-world
+    namespace: default
+  spec:
+    content: "A simple test skill"
+    description: "Test skill to verify the operator is working"
+  EOF
+
+  kubectl get skills
+  kubectl get configmaps hello-world-skill
