@@ -1,3 +1,28 @@
 apiVersion: v1
-entries: {}
-generated: "2026-03-06T00:00:00Z"
+entries:
+  openkrill-operator:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-03-06T16:49:38.84587633Z"
+    description: A Metatron-based Metacontroller webhook operator that manages AI
+      agent CRDs (Heartbeat, Skill, MCP, Tool) on Kubernetes.
+    digest: 4f6b9709c895b7f0aff94084324fe6e196c88fa621d9afbea319ac7e3375170d
+    home: https://github.com/general-intelligence-systems/openkrill-operator
+    keywords:
+    - kubernetes
+    - operator
+    - metacontroller
+    - ai
+    - agent
+    - crd
+    maintainers:
+    - name: Nathan Kidd
+    name: openkrill-operator
+    sources:
+    - https://github.com/general-intelligence-systems/openkrill-operator
+    - https://github.com/general-intelligence-systems/openkrill-helm
+    type: application
+    urls:
+    - https://github.com/general-intelligence-systems/openkrill-helm/releases/download/openkrill-operator-0.1.0/openkrill-operator-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-03-06T16:49:38.845881548Z"
