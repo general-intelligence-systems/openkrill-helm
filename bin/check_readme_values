@@ -6,7 +6,11 @@
 CHART_DIR = 'charts/openkrill-operator'
 
 config do
-  chat(:analyze) { model('anthropic:claude-sonnet-4-20250514') }
+  agent(:analyze) do
+    provider :claude
+    model 'claude-sonnet-4-20250514'
+    no_show_progress!
+  end
 end
 
 execute do
@@ -23,7 +27,7 @@ execute do
   cmd(:read_readme) { 'cat README.md' }
 
   # 4. AI analysis
-  chat(:analyze) do
+  agent(:analyze) do
     <<~PROMPT
       You are a Helm chart documentation auditor. Your job is to verify that a
       Helm chart's README.md documents ALL available configuration values.
