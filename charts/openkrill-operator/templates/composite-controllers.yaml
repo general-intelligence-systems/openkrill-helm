@@ -1,0 +1,107 @@
+apiVersion: metacontroller.k8s.io/v1alpha1
+kind: CompositeController
+metadata:
+  name: {{ include "openkrill-operator.fullname" . }}-heartbeat
+  labels:
+    {{- include "openkrill-operator.labels" . | nindent 4 }}
+spec:
+  generateSelector: true
+  parentResource:
+    apiVersion: cia.net/v1
+    resource: heartbeats
+  childResources:
+    - apiVersion: batch/v1
+      resource: cronjobs
+      updateStrategy:
+        method: InPlace
+    - apiVersion: v1
+      resource: secrets
+      updateStrategy:
+        method: InPlace
+  hooks:
+    sync:
+      webhook:
+        service:
+          name: {{ include "openkrill-operator.fullname" . }}
+          namespace: {{ include "openkrill-operator.namespace" . }}
+          port: {{ .Values.service.port }}
+          protocol: http
+        path: /heartbeats/sync
+---
+apiVersion: metacontroller.k8s.io/v1alpha1
+kind: CompositeController
+metadata:
+  name: {{ include "openkrill-operator.fullname" . }}-skill
+  labels:
+    {{- include "openkrill-operator.labels" . | nindent 4 }}
+spec:
+  generateSelector: true
+  parentResource:
+    apiVersion: cia.net/v1
+    resource: skills
+  childResources:
+    - apiVersion: v1
+      resource: configmaps
+      updateStrategy:
+        method: InPlace
+  hooks:
+    sync:
+      webhook:
+        service:
+          name: {{ include "openkrill-operator.fullname" . }}
+          namespace: {{ include "openkrill-operator.namespace" . }}
+          port: {{ .Values.service.port }}
+          protocol: http
+        path: /skills/sync
+---
+apiVersion: metacontroller.k8s.io/v1alpha1
+kind: CompositeController
+metadata:
+  name: {{ include "openkrill-operator.fullname" . }}-mcp
+  labels:
+    {{- include "openkrill-operator.labels" . | nindent 4 }}
+spec:
+  generateSelector: true
+  parentResource:
+    apiVersion: cia.net/v1
+    resource: mcps
+  childResources:
+    - apiVersion: v1
+      resource: configmaps
+      updateStrategy:
+        method: InPlace
+  hooks:
+    sync:
+      webhook:
+        service:
+          name: {{ include "openkrill-operator.fullname" . }}
+          namespace: {{ include "openkrill-operator.namespace" . }}
+          port: {{ .Values.service.port }}
+          protocol: http
+        path: /mcps/sync
+---
+apiVersion: metacontroller.k8s.io/v1alpha1
+kind: CompositeController
+metadata:
+  name: {{ include "openkrill-operator.fullname" . }}-tool
+  labels:
+    {{- include "openkrill-operator.labels" . | nindent 4 }}
+spec:
+  generateSelector: true
+  parentResource:
+    apiVersion: cia.net/v1
+    resource: tools
+  childResources:
+    - apiVersion: v1
+      resource: configmaps
+      updateStrategy:
+        method: InPlace
+  hooks:
+    sync:
+      webhook:
+        service:
+          name: {{ include "openkrill-operator.fullname" . }}
+          namespace: {{ include "openkrill-operator.namespace" . }}
+          port: {{ .Values.service.port }}
+          protocol: http
+        path: /tools/sync
