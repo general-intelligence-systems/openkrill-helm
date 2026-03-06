@@ -13,7 +13,6 @@
       in {
         devShells.default = pkgs.mkShell {
           packages = [
-            pkgs.bundler
             pkgs.ruby_3_3
           ];
           shellHook = ''
