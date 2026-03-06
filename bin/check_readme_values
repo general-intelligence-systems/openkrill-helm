@@ -1,0 +1,74 @@
+# typed: true
+# frozen_string_literal: true
+
+# : self as Roast::Workflow
+
+CHART_DIR = 'charts/openkrill-operator'
+
+config do
+  chat(:analyze) { model('anthropic:claude-sonnet-4-20250514') }
+end
+
+execute do
+  # 1. Extract all .Values.* references from templates
+  cmd(:extract_values) do |my|
+    my.command = 'grep'
+    my.args = ['-rhoP', '\.Values\.\S+', "#{CHART_DIR}/templates/"]
+  end
+
+  # 2. Read values.yaml
+  cmd(:read_values_yaml) { "cat #{CHART_DIR}/values.yaml" }
+
+  # 3. Read the README
+  cmd(:read_readme) { 'cat README.md' }
+
+  # 4. AI analysis
+  chat(:analyze) do
+    <<~PROMPT
+      You are a Helm chart documentation auditor. Your job is to verify that a
+      Helm chart's README.md documents ALL available configuration values.
+
+      ## Template References (all .Values.* used in templates)
+      ```
+      #{cmd!(:extract_values).text}
+      ```
+
+      ## values.yaml (declared defaults)
+      ```yaml
+      #{cmd!(:read_values_yaml).text}
+      ```
+
+      ## README.md
+      ```markdown
+      #{cmd!(:read_readme).text}
+      ```
+
+      ## Instructions
+
+      1. From the template references and values.yaml, build the COMPLETE list of
+         every distinct Helm value path (e.g. `image.repository`, `service.port`).
+         Normalize template syntax — e.g. `.Values.image.repository` becomes
+         `image.repository`. Ignore Helm builtins like `.Release.*`, `.Chart.*`.
+
+      2. Check the README's Configuration table for each value. A value counts as
+         documented if it appears as a parameter row in the markdown table.
+
+      3. Report your findings in this exact format:
+
+      ### PASS / FAIL
+
+      **Missing from README** (values used in chart but not documented):
+      - `<value.path>` — used in <template file(s)>
+
+      **Orphaned in README** (documented but not used in any template or values.yaml):
+      - `<value.path>`
+
+      **Default mismatches** (README default differs from values.yaml):
+      - `<value.path>` — README says `X`, values.yaml says `Y`
+
+      If all values are covered and defaults match, output:
+      ### PASS
+      All N values are documented with correct defaults.
+    PROMPT
+  end
+end
