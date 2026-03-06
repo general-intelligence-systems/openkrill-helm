@@ -16,15 +16,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.4"
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31.10.0
 
-      - name: Install Roast
-        run: gem install roast-ai
+      - name: Install dependencies
+        run: nix develop --command bundle install
 
       - name: Check README covers all chart values
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: roast execute bin/check_readme_values
+        run: nix develop --command roast execute bin/check_readme_values
