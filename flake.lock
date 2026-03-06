@@ -8,13 +8,13 @@
       "locked": {
         "lastModified": 1772760675,
         "narHash": "sha256-gwOSReOC1F3j4y03GRHXzEkBGdIMBjJgPq8BZWGETtE=",
-        "owner": "sadjow",
+        "owner": "general-intelligence-systems",
         "repo": "claude-code-nix",
         "rev": "f2e147f854788a564243d95f5c7d214e12e10093",
         "type": "github"
       },
       "original": {
-        "owner": "sadjow",
+        "owner": "general-intelligence-systems",
         "repo": "claude-code-nix",
         "type": "github"
       }
