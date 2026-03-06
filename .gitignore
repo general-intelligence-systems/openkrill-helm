@@ -1,2 +1,4 @@
 .bundler/
 .direnv/
+!.envrc
+!.devcontainer
