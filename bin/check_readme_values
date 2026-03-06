@@ -9,7 +9,6 @@ config do
   agent(:analyze) do
     provider :claude
     model 'claude-sonnet-4-20250514'
-    no_show_progress!
   end
 end
 

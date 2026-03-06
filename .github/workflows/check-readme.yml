@@ -1,13 +1,14 @@
 name: Check README Values Coverage
 
 on:
-  pull_request:
-    paths:
-      - "charts/**"
-      - "README.md"
+  #pull_request:
+  #  paths:
+  #    - "charts/**"
+  #    - "README.md"
   push:
-    branches:
-      - trench
+    #branches:
+    #  - trench
+    workflow_dispatch:
 
 jobs:
   check-readme:
