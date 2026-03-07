@@ -1,5 +1,14 @@
 # openkrill-operator Helm Chart
 
+> [!CAUTION]
+> This repository is under active development and is not guaranteed to work.
+
+> [!WARNING]
+> Use at your own risk.
+
+> [!NOTE]
+> Community contributions are welcome and encouraged — especially from those with Nix experience!
+
 Helm chart for the openkrill-operator, a Metatron-based Metacontroller webhook
 server that manages AI agent CRDs on Kubernetes.
 
