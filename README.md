@@ -1,5 +1,7 @@
 # openkrill-operator Helm Chart
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/general-intelligence-systems/openkrill-helm)
+
 > [!CAUTION]
 > This repository is under active development and is not guaranteed to work.
 
